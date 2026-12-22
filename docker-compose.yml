@@ -1,0 +1,138 @@
+name: network-controller
+
+# Shared definition for all simulated devices (same image, different DEVICE_ID).
+x-device: &device
+  image: netctl-device:latest
+  build:
+    context: .
+    dockerfile: device/Dockerfile
+  restart: unless-stopped
+
+services:
+  controller:
+    image: netctl-controller:latest
+    build:
+      context: .
+      dockerfile: controller/Dockerfile
+    container_name: netctl-controller
+    restart: unless-stopped
+    environment:
+      DB_PATH: /data/controller.db
+      DEVICE_GRPC_PORT: "50051"
+      MONITOR_ENABLED: "true"
+      MONITOR_INTERVAL_SECONDS: ${MONITOR_INTERVAL_SECONDS:-60}
+      ECHO_TIMEOUT_SECONDS: ${ECHO_TIMEOUT_SECONDS:-5}
+      RPC_TIMEOUT_SECONDS: ${RPC_TIMEOUT_SECONDS:-5}
+      FAILURE_THRESHOLD: ${FAILURE_THRESHOLD:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    volumes:
+      - controller_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.10
+
+  frontend:
+    image: netctl-frontend:latest
+    build:
+      context: ./frontend
+    container_name: netctl-frontend
+    restart: unless-stopped
+    depends_on:
+      - controller
+    ports:
+      - "3000:80"
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.11
+
+  device-1:
+    <<: *device
+    container_name: netctl-device-1
+    environment:
+      DEVICE_ID: ap-01
+      DEVICE_NAME: lobby-ap
+      DEVICE_TYPE: access_point
+      LOCATION: Lobby
+    volumes:
+      - device1_data:/data
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.21
+
+  device-2:
+    <<: *device
+    container_name: netctl-device-2
+    environment:
+      DEVICE_ID: ap-02
+      DEVICE_NAME: office-ap
+      DEVICE_TYPE: access_point
+      LOCATION: Office Floor 1
+    volumes:
+      - device2_data:/data
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.22
+
+  device-3:
+    <<: *device
+    container_name: netctl-device-3
+    environment:
+      DEVICE_ID: ap-03
+      DEVICE_NAME: warehouse-ap
+      DEVICE_TYPE: access_point
+      LOCATION: Warehouse
+    volumes:
+      - device3_data:/data
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.23
+
+  device-4:
+    <<: *device
+    container_name: netctl-device-4
+    environment:
+      DEVICE_ID: sw-01
+      DEVICE_NAME: core-switch
+      DEVICE_TYPE: switch
+      LOCATION: Server Room
+    volumes:
+      - device4_data:/data
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.24
+
+  device-5:
+    <<: *device
+    container_name: netctl-device-5
+    environment:
+      DEVICE_ID: rt-01
+      DEVICE_NAME: edge-router
+      DEVICE_TYPE: router
+      LOCATION: Server Room
+    volumes:
+      - device5_data:/data
+    networks:
+      netctl:
+        ipv4_address: 172.28.0.25
+
+volumes:
+  controller_data:
+  device1_data:
+  device2_data:
+  device3_data:
+  device4_data:
+  device5_data:
+
+networks:
+  netctl:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+# Generated protobuf stubs are produced in the Docker build, never committed
+**/generated/
+frontend/node_modules/
+frontend/dist/
