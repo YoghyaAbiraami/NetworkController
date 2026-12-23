@@ -1,6 +1,6 @@
 # Network Device Controller & Monitoring
 
-A simplified cloud-managed WLAN controller: a React dashboard + FastAPI controller that
+A simplified WLAN controller: a React dashboard + FastAPI controller that
 onboards, configures and monitors 5 simulated network devices over **gRPC / Protocol Buffers**,
 all running with Docker Compose on one host.
 
