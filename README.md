@@ -4,6 +4,9 @@ A simplified WLAN controller: a React dashboard + FastAPI controller that
 onboards, configures and monitors 5 simulated network devices over **gRPC / Protocol Buffers**,
 all running with Docker Compose on one host.
 
+Demo video
+This is a demo video of the project:https://drive.google.com/file/d/1HtlHyo--ifTEpsEdsxNGf4uJEYEGmVeR/view?usp=share_link
+
 ## Quick start
 
 Requirements: Docker with Compose v2. Nothing else.
