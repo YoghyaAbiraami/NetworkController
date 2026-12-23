@@ -1,4 +1,4 @@
-# Network Device Controller & Monitoring App
+# Network Device Controller & Monitoring
 
 A simplified cloud-managed WLAN controller: a React dashboard + FastAPI controller that
 onboards, configures and monitors 5 simulated network devices over **gRPC / Protocol Buffers**,
